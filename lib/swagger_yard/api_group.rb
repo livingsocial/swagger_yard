@@ -56,6 +56,13 @@ module SwaggerYard
         add_info(yard_object)
         if valid?
           yard_object.children.each do |child_object|
+            # A class nested inside a controller is skipped here: yard also
+            # lists it on its own, so it gets an ApiGroup of its own. Adding it
+            # to this group would have add_info overwrite our class_name,
+            # resource and authorizations, which are also used by the methods
+            # of the enclosing controller we have yet to see.
+            next if child_object.type == :class
+
             add_yard_object(child_object)
           end
         end

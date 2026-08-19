@@ -42,6 +42,24 @@ describe SwaggerYard::ApiGroup do
     end
   end
 
+  describe 'nested classes' do
+    let(:yard_object) do
+      SwaggerYard.yard_objects_from_file("#{FIXTURE_PATH}/specification/nested_controller.rb", :class).
+        detect {|o| o.path == 'OuterController' }
+    end
+
+    subject(:group) { SwaggerYard::ApiGroup.from_yard_object(yard_object) }
+
+    it 'ignores the nested class' do
+      expect(group.class_name).to eq('OuterController')
+      expect(group.resource).to eq('Outer')
+    end
+
+    it 'keeps the paths declared after the nested class' do
+      expect(group.paths.paths).to contain_exactly('/outer', '/outer/{id}')
+    end
+  end
+
   describe 'visibility' do
     let(:fixture_files) do
       controllers_fixtures_path = "#{FIXTURE_PATH.to_s}/specification"
