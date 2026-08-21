@@ -32,4 +32,15 @@ Gem::Specification.new do |s|
   s.add_development_dependency 'mocha'
   s.add_development_dependency 'bourne'
   s.add_development_dependency 'wwtd'
+
+  # These used to be part of the ruby standard library,
+  # but were removed in ruby 3.4. apivore relies on these
+  # (or, uses other gems that rely on these). apivore is
+  # used in swagger_yard's tests; tests won't pass without
+  # these.
+  if RUBY_VERSION >= '3.4.0'
+    s.add_development_dependency 'mutex_m'
+    s.add_development_dependency 'base64'
+    s.add_development_dependency 'bigdecimal'
+  end
 end
