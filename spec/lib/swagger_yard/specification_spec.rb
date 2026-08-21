@@ -60,6 +60,21 @@ RSpec.describe SwaggerYard::Specification, "reparsing" do
     expect(multi_specification.path_objects.paths).to contain_exactly('/bonjour', '/goodbye')
   end
 
+  context 'with a class defined inside of a controller' do
+    let(:nested_specification) do
+      described_class.new(FIXTURE_PATH + 'specification' + 'nested_controller.rb', nil)
+    end
+
+    it 'documents controller paths when the other class is defined before them' do
+      expect(nested_specification.path_objects.paths).
+        to contain_exactly('/outer', '/outer/{id}')
+    end
+
+    it 'tags each resource once' do
+      expect(nested_specification.tag_objects.map(&:name)).to eq(%w[Outer InnerClass])
+    end
+  end
+
   context '#security_objects' do
     it 'contains  authorizations' do
       expect(multi_specification.security_objects).to_not be_empty
